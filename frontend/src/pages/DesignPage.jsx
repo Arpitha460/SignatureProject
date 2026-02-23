@@ -14,6 +14,7 @@ import { useCart } from '@/context/CartContext';
 
 const DesignPage = () => {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
   
   const [designMode, setDesignMode] = useState('create'); // 'create' | 'upload'
   const [uploadedImage, setUploadedImage] = useState(null);
@@ -29,11 +30,12 @@ const DesignPage = () => {
     ankle: '',
   });
   const [productType, setProductType] = useState('pants');
+  const [isAdded, setIsAdded] = useState(false);
   
-  // Calculate price based on selections
-  const basePrice = 250;
-  const fabricPrice = selectedFabric?.price || 0;
-  const customizationFee = 50;
+  // Calculate price based on selections (in INR)
+  const basePrice = 20750; // ~$250 in INR
+  const fabricPrice = (selectedFabric?.price || 0) * 83;
+  const customizationFee = 4150; // ~$50 in INR
   const totalPrice = basePrice + fabricPrice + customizationFee;
 
   const handleFileUpload = useCallback((event) => {
