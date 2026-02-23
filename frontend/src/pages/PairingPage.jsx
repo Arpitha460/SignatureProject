@@ -55,16 +55,48 @@ const PairingPage = () => {
   };
 
   const handleAddAllToCart = () => {
-    // Mock add to cart functionality
-    console.log('Adding to cart:', {
-      customDesign,
-      pairings: selectedPairings,
-      total: totalPrice,
+    // Add custom design to cart
+    if (customDesign) {
+      const customItem = {
+        id: `custom-${Date.now()}`,
+        name: 'Custom Design Pants',
+        image: customDesign.image,
+        category: 'pants',
+        size: customDesign.measurements?.waist || 'Custom',
+        color: customDesign.color,
+        customMeasurements: customDesign.measurements,
+        isCustomBuild: true,
+        price: basePrice,
+        quantity: 1,
+        fabric: customDesign.fabric,
+      };
+      addToCart(customItem);
+    }
+
+    // Add pairing items to cart
+    selectedPairings.forEach(product => {
+      const pairingItem = {
+        id: product.id,
+        name: product.name,
+        image: product.image,
+        category: product.category,
+        size: product.sizes?.[2] || '32',
+        color: getColorInfo(product.colors[0]),
+        customMeasurements: null,
+        isCustomBuild: false,
+        price: product.price * 83, // Convert to INR
+        quantity: 1,
+      };
+      addToCart(pairingItem);
     });
+
+    setIsAdded(true);
     
-    // Clear session and navigate
-    sessionStorage.removeItem('customDesign');
-    navigate('/');
+    // Clear session and navigate after delay
+    setTimeout(() => {
+      sessionStorage.removeItem('customDesign');
+      navigate('/cart');
+    }, 1500);
   };
 
   return (
