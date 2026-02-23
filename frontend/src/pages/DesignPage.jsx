@@ -2,7 +2,7 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, Link as LinkIcon, X, Check, ChevronRight, Ruler, Palette, Layers } from 'lucide-react';
+import { Upload, Link as LinkIcon, X, Check, ChevronRight, Ruler, Palette, Layers, ShoppingBag } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fabrics, colors } from '@/data/menProducts';
+import { useCart } from '@/context/CartContext';
 
 const DesignPage = () => {
   const navigate = useNavigate();
