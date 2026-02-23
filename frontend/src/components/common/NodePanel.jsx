@@ -15,8 +15,9 @@ export const NodePanel = ({
   onClick,
   children,
   isMobile = false,
+  isExpanded = false,
 }) => {
-  // Determine panel state classes
+  // Determine panel state for blur/opacity
   const getBlurOpacity = () => {
     if (isExiting) {
       return exitDirection === id ? 1 : 0;
@@ -31,7 +32,7 @@ export const NodePanel = ({
     if (isExiting && exitDirection === id) {
       return 1;
     }
-    if (isHovered && !isMobile) {
+    if ((isHovered || isExpanded) && !isMobile) {
       return 1.02;
     }
     return 1;
@@ -86,22 +87,30 @@ export const NodePanel = ({
     women: 'bg-gradient-to-bl from-luxury-bg via-[#0f1520] to-[#162032]',
   };
 
+  // Mobile expanded height
+  const getMobileHeight = () => {
+    if (!isMobile) return 'h-full';
+    if (isExpanded) return 'min-h-[50vh]';
+    return 'min-h-[25vh]';
+  };
+
   return (
     <motion.div
       className={`
         relative cursor-pointer overflow-hidden
-        ${isMobile ? 'min-h-[33vh]' : 'h-full'}
+        ${getMobileHeight()}
         ${backgrounds[id]}
         ${id === 'center' ? 'border-x border-white/5' : ''}
+        transition-all duration-500 ease-luxury
       `}
-      variants={exitVariants}
+      variants={!isMobile ? exitVariants : undefined}
       initial="initial"
-      animate={getExitAnimation()}
+      animate={!isMobile ? getExitAnimation() : undefined}
       style={{
-        flex: isExiting ? undefined : 1,
+        flex: isExiting || isMobile ? undefined : 1,
       }}
-      onMouseEnter={() => !isMobile && onHover(id)}
-      onMouseLeave={() => !isMobile && onLeave()}
+      onMouseEnter={() => onHover(id)}
+      onMouseLeave={() => onLeave()}
       onClick={() => onClick(id)}
       data-testid={`node-panel-${id}`}
     >
@@ -109,9 +118,9 @@ export const NodePanel = ({
       <motion.div
         className="absolute inset-0 flex flex-col justify-end"
         animate={{
-          opacity: getBlurOpacity(),
-          filter: getBlur(),
-          scale: getScale(),
+          opacity: isMobile ? 1 : getBlurOpacity(),
+          filter: isMobile ? 'blur(0px)' : getBlur(),
+          scale: isMobile ? 1 : getScale(),
         }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -128,8 +137,8 @@ export const NodePanel = ({
           </div>
         )}
 
-        {/* Gold glow effect on hover */}
-        {isHovered && !isMobile && (
+        {/* Gold glow effect on hover (desktop only) */}
+        {(isHovered || isExpanded) && !isMobile && (
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
@@ -142,8 +151,8 @@ export const NodePanel = ({
           />
         )}
 
-        {/* Border glow on hover */}
-        {isHovered && !isMobile && (
+        {/* Border glow on hover (desktop only) */}
+        {(isHovered || isExpanded) && !isMobile && (
           <motion.div
             className="absolute inset-0 pointer-events-none"
             initial={{ opacity: 0 }}
@@ -154,14 +163,24 @@ export const NodePanel = ({
           />
         )}
 
+        {/* Mobile expanded indicator */}
+        {isMobile && isExpanded && (
+          <motion.div
+            className="absolute top-0 left-0 right-0 h-1 bg-luxury-accent"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.4 }}
+          />
+        )}
+
         {/* Panel content */}
-        <div className="relative z-10 p-8 md:p-12">
+        <div className="relative z-10 p-6 md:p-8 lg:p-12">
           {children}
         </div>
       </motion.div>
 
-      {/* Vertical label when collapsed during exit */}
-      {isExiting && exitDirection !== id && (
+      {/* Vertical label when collapsed during exit (desktop only) */}
+      {!isMobile && isExiting && exitDirection !== id && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
