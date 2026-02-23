@@ -1,13 +1,17 @@
-// Header Component
+// Header Component - Updated with cart functionality
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ShoppingBag, Search, User } from 'lucide-react';
 import { Logo } from '../common/Logo';
+import { useCart } from '@/context/CartContext';
 
 export const Header = ({ transparent = false }) => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { openCart, getCartCount } = useCart();
+  
+  const cartCount = getCartCount();
 
   const navLinks = [
     { label: 'Men', href: '/men' },
@@ -19,7 +23,7 @@ export const Header = ({ transparent = false }) => {
   return (
     <header 
       className={`
-        fixed top-0 left-0 right-0 z-50 
+        fixed top-0 left-0 right-0 z-40 
         ${transparent ? 'bg-transparent' : 'glass-panel'}
       `}
       data-testid="header"
@@ -83,13 +87,24 @@ export const Header = ({ transparent = false }) => {
               <User className="w-5 h-5" />
             </button>
             <button 
+              onClick={openCart}
               className="text-luxury-muted hover:text-luxury-accent transition-colors duration-300 relative"
               data-testid="cart-btn"
             >
               <ShoppingBag className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-luxury-accent text-luxury-bg text-[10px] flex items-center justify-center">
-                0
-              </span>
+              <AnimatePresence>
+                {cartCount > 0 && (
+                  <motion.span 
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-luxury-accent text-luxury-bg text-[10px] flex items-center justify-center px-1"
+                    data-testid="cart-count"
+                  >
+                    {cartCount > 99 ? '99+' : cartCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
           </div>
         </div>
@@ -116,6 +131,13 @@ export const Header = ({ transparent = false }) => {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                to="/cart"
+                className="block text-sm tracking-[0.15em] uppercase text-luxury-text hover:text-luxury-accent transition-colors duration-300 font-body"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Cart ({cartCount})
+              </Link>
             </nav>
           </motion.div>
         )}
