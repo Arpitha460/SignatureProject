@@ -336,28 +336,50 @@ const DesignPage = () => {
               <div className="glass-panel p-6 space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-luxury-muted font-body">Base Price</span>
-                  <span className="text-luxury-text">${basePrice}</span>
+                  <span className="text-luxury-text">₹{basePrice.toLocaleString()}</span>
                 </div>
                 {selectedFabric && (
                   <div className="flex justify-between text-sm">
                     <span className="text-luxury-muted font-body">{selectedFabric.name}</span>
-                    <span className="text-luxury-text">+${selectedFabric.price}</span>
+                    <span className="text-luxury-text">+₹{fabricPrice.toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
                   <span className="text-luxury-muted font-body">Customization Fee</span>
-                  <span className="text-luxury-text">+${customizationFee}</span>
+                  <span className="text-luxury-text">+₹{customizationFee.toLocaleString()}</span>
                 </div>
                 <div className="pt-3 border-t border-luxury-border flex justify-between">
                   <span className="text-sm text-luxury-text font-body">Total</span>
                   <span className="text-lg text-luxury-accent font-display" data-testid="total-price">
-                    ${totalPrice}
+                    ₹{totalPrice.toLocaleString()}
                   </span>
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div className="space-y-3">
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleAddToCart}
+                  className={`w-full flex items-center justify-center gap-3 py-4 transition-colors duration-300 ${
+                    isAdded
+                      ? 'bg-green-600 text-white'
+                      : 'bg-luxury-accent hover:bg-luxury-accentHover text-luxury-bg'
+                  }`}
+                  data-testid="add-design-to-cart-btn"
+                >
+                  {isAdded ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span className="text-xs tracking-[0.2em] uppercase font-body">Added to Cart</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      <span className="text-xs tracking-[0.2em] uppercase font-body">Add to Cart</span>
+                    </>
+                  )}
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
