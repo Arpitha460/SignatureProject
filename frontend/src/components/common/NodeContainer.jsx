@@ -29,27 +29,27 @@ export const NodeContainer = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Handle hover
+  // Handle hover - only on desktop
   const handleHover = useCallback((nodeId) => {
-    if (!isExiting) {
+    if (!isExiting && !isMobile) {
       setHoveredNode(nodeId);
     }
-  }, [isExiting]);
+  }, [isExiting, isMobile]);
 
   const handleLeave = useCallback(() => {
-    if (!isExiting) {
+    if (!isExiting && !isMobile) {
       setHoveredNode(null);
     }
-  }, [isExiting]);
+  }, [isExiting, isMobile]);
 
   // Handle click with slide animation
   const handleClick = useCallback((nodeId) => {
     if (isExiting) return;
 
-    // Mobile: toggle expand
+    // Mobile: accordion toggle
     if (isMobile) {
       if (expandedMobile === nodeId) {
-        // If clicking expanded panel, trigger navigation
+        // Second tap - trigger navigation for men/women
         if (nodeId === 'men' || nodeId === 'women') {
           setIsExiting(true);
           setExitDirection(nodeId);
@@ -57,13 +57,15 @@ export const NodeContainer = () => {
             navigate(`/${nodeId}`);
           }, 600);
         }
+        // Center stays expanded, no navigation
       } else {
+        // First tap - expand the panel
         setExpandedMobile(nodeId);
       }
       return;
     }
 
-    // Desktop: trigger slide animation
+    // Desktop: trigger slide animation then navigate
     setActiveNode(nodeId);
     setIsExiting(true);
     setExitDirection(nodeId);
@@ -118,8 +120,18 @@ export const NodeContainer = () => {
     setExpandedMobile(null);
   }, []);
 
-  // Check if other panels are hovered
-  const isOtherHovered = hoveredNode !== null;
+  // Determine if content should show for a panel
+  const shouldShowContent = (panelId) => {
+    // Desktop: show on hover or when it's the active expanded panel
+    if (!isMobile) {
+      return hoveredNode === panelId || activeNode === panelId;
+    }
+    // Mobile: show when expanded
+    return expandedMobile === panelId;
+  };
+
+  // Check if other panels are hovered (for blur effect)
+  const isOtherHovered = hoveredNode !== null && !isMobile;
 
   // Category list component
   const CategoryList = ({ categories, gender }) => (
@@ -127,12 +139,12 @@ export const NodeContainer = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.4, staggerChildren: 0.05 }}
+      transition={{ duration: 0.4 }}
       className="space-y-3 mt-6"
     >
       {categories.map((category, index) => (
         <motion.button
-          key={category.id}
+          key={`${gender}-${category.id}`}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.3, delay: index * 0.08 }}
@@ -146,6 +158,18 @@ export const NodeContainer = () => {
           <ArrowRight className="w-4 h-4 text-luxury-accent opacity-0 group-hover:opacity-100 transform translate-x-0 group-hover:translate-x-2 transition-all duration-300" />
         </motion.button>
       ))}
+      
+      {/* Mobile tap hint */}
+      {isMobile && (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="text-xs text-luxury-muted/60 mt-4 pt-4 border-t border-luxury-border"
+        >
+          Tap panel again to browse all {gender === 'men' ? "men's" : "women's"} items
+        </motion.p>
+      )}
     </motion.div>
   );
 
@@ -211,6 +235,7 @@ export const NodeContainer = () => {
         onLeave={handleLeave}
         onClick={handleClick}
         isMobile={isMobile}
+        isExpanded={expandedMobile === 'men'}
       >
         <motion.h2 
           className="font-display text-3xl md:text-4xl lg:text-5xl tracking-[0.3em] uppercase text-luxury-text"
@@ -222,9 +247,9 @@ export const NodeContainer = () => {
           Men
         </motion.h2>
         
-        <AnimatePresence>
-          {(hoveredNode === 'men' || expandedMobile === 'men' || (isExiting && exitDirection === 'men')) && (
-            <CategoryList categories={menCategories} gender="men" />
+        <AnimatePresence mode="wait">
+          {shouldShowContent('men') && (
+            <CategoryList key="men-categories" categories={menCategories} gender="men" />
           )}
         </AnimatePresence>
       </NodePanel>
@@ -242,13 +267,14 @@ export const NodeContainer = () => {
         onLeave={handleLeave}
         onClick={handleClick}
         isMobile={isMobile}
+        isExpanded={expandedMobile === 'center'}
       >
         <div className="flex flex-col items-center justify-center text-center">
-          <Logo size={activeNode === 'center' || expandedMobile === 'center' ? 'large' : 'default'} />
+          <Logo size={shouldShowContent('center') ? 'large' : 'default'} />
           
-          <AnimatePresence>
-            {(hoveredNode === 'center' || expandedMobile === 'center' || activeNode === 'center') && (
-              <BrandContent />
+          <AnimatePresence mode="wait">
+            {shouldShowContent('center') && (
+              <BrandContent key="brand-content" />
             )}
           </AnimatePresence>
 
@@ -259,6 +285,7 @@ export const NodeContainer = () => {
               transition={{ delay: 0.5 }}
               onClick={handleResetCenter}
               className="mt-8 text-xs tracking-[0.15em] uppercase text-luxury-muted hover:text-luxury-accent transition-colors"
+              data-testid="reset-center-btn"
             >
               ← Back to Navigation
             </motion.button>
@@ -279,6 +306,7 @@ export const NodeContainer = () => {
         onLeave={handleLeave}
         onClick={handleClick}
         isMobile={isMobile}
+        isExpanded={expandedMobile === 'women'}
       >
         <motion.h2 
           className="font-display text-3xl md:text-4xl lg:text-5xl tracking-[0.3em] uppercase text-luxury-text"
@@ -290,9 +318,9 @@ export const NodeContainer = () => {
           Women
         </motion.h2>
         
-        <AnimatePresence>
-          {(hoveredNode === 'women' || expandedMobile === 'women' || (isExiting && exitDirection === 'women')) && (
-            <CategoryList categories={womenCategories} gender="women" />
+        <AnimatePresence mode="wait">
+          {shouldShowContent('women') && (
+            <CategoryList key="women-categories" categories={womenCategories} gender="women" />
           )}
         </AnimatePresence>
       </NodePanel>
