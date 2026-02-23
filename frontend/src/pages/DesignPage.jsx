@@ -380,11 +380,13 @@ const DesignPage = () => {
                       <span className="text-xs tracking-[0.2em] uppercase font-body">Add to Cart</span>
                     </>
                   )}
+                </motion.button>
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={handleProceedToPairing}
-                  className="w-full flex items-center justify-center gap-3 bg-luxury-accent hover:bg-luxury-accentHover text-luxury-bg py-4 transition-colors duration-300"
+                  className="w-full flex items-center justify-center gap-3 border border-luxury-accent text-luxury-accent hover:bg-luxury-accent hover:text-luxury-bg py-4 transition-colors duration-300"
                   data-testid="proceed-to-pairing-btn"
                 >
                   <span className="text-xs tracking-[0.2em] uppercase font-body">Add Pairing</span>
