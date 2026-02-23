@@ -1,8 +1,8 @@
-// Homepage - Signature Denim
+// Homepage - Signature Denim (Phase 2 - Enhanced Node Navigation)
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { NodeNavigation } from '@/components/layout/NodeNavigation';
+import { NodeContainer } from '@/components/common/NodeContainer';
 import { Logo } from '@/components/common/Logo';
 import { GoldStreak } from '@/components/common/GoldStreak';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
@@ -22,12 +22,12 @@ const HomePage = () => {
       {/* Hero Section with Quote */}
       <section className="relative h-screen flex flex-col">
         {/* Top Quote Area */}
-        <div className="pt-20 pb-8 text-center px-6">
+        <div className="pt-16 md:pt-20 pb-6 md:pb-8 text-center px-6">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="font-heading text-lg md:text-xl lg:text-2xl text-luxury-text/80 italic tracking-wide"
+            className="font-heading text-base md:text-lg lg:text-xl text-luxury-text/80 italic tracking-wide"
             style={{ fontFamily: "'Playfair Display', serif" }}
             data-testid="hero-quote"
           >
@@ -35,18 +35,35 @@ const HomePage = () => {
           </motion.p>
         </div>
 
-        {/* Gold Streak */}
-        <GoldStreak className="mx-auto max-w-md" />
+        {/* Gold Streak Animation */}
+        <motion.div
+          initial={{ opacity: 0, scaleX: 0 }}
+          animate={{ opacity: 1, scaleX: 1 }}
+          transition={{ duration: 1, delay: 0.5 }}
+          className="mx-auto max-w-md w-full px-8"
+        >
+          <GoldStreak />
+        </motion.div>
 
         {/* Logo */}
-        <div className="py-6 flex justify-center">
+        <motion.div 
+          className="py-4 md:py-6 flex justify-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.7 }}
+        >
           <Logo size="large" />
-        </div>
+        </motion.div>
 
-        {/* Node Navigation System */}
-        <div className="flex-1">
-          <NodeNavigation />
-        </div>
+        {/* Node Navigation System - Enhanced Phase 2 */}
+        <motion.div 
+          className="flex-1 relative"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.9 }}
+        >
+          <NodeContainer />
+        </motion.div>
       </section>
 
       {/* New Collections Section */}
