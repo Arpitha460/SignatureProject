@@ -1,52 +1,50 @@
-import { useEffect } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { Toaster } from "@/components/ui/sonner";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+// Pages
+import HomePage from "@/pages/HomePage";
+import MenPage from "@/pages/MenPage";
+import WomenPage from "@/pages/WomenPage";
+import DesignPage from "@/pages/DesignPage";
+import PairingPage from "@/pages/PairingPage";
 
 function App() {
   return (
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          {/* Homepage */}
+          <Route path="/" element={<HomePage />} />
+          
+          {/* Men's Section */}
+          <Route path="/men" element={<MenPage />} />
+          <Route path="/men/:category" element={<MenPage />} />
+          <Route path="/men/:category/:subcategory" element={<MenPage />} />
+          
+          {/* Women's Section */}
+          <Route path="/women" element={<WomenPage />} />
+          <Route path="/women/:category" element={<WomenPage />} />
+          
+          {/* Design Your Own */}
+          <Route path="/design" element={<DesignPage />} />
+          
+          {/* Pairing */}
+          <Route path="/pairing" element={<PairingPage />} />
         </Routes>
       </BrowserRouter>
+      
+      {/* Toast Notifications */}
+      <Toaster 
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: '#121A2A',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            color: '#EDEDED',
+          },
+        }}
+      />
     </div>
   );
 }
