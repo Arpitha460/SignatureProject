@@ -410,7 +410,7 @@ const PairingPage = () => {
                             )}
                           </div>
                           <p className="text-xs text-luxury-text font-body mt-2 truncate">{product.name}</p>
-                          <p className="text-xs text-luxury-accent">${product.price}</p>
+                          <p className="text-xs text-luxury-accent">₹{(product.price * 83).toLocaleString()}</p>
                         </motion.button>
                       );
                     })}
