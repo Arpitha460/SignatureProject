@@ -251,11 +251,14 @@ const PairingPage = () => {
                 <div className="space-y-4 mb-6">
                   {/* Main item */}
                   <div className="flex justify-between text-sm pb-4 border-b border-luxury-border">
-                    <div>
-                      <p className="text-luxury-text font-body">Custom Design</p>
-                      <p className="text-xs text-luxury-muted mt-1">Made to order</p>
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-luxury-accent" />
+                      <div>
+                        <p className="text-luxury-text font-body">Custom Design</p>
+                        <p className="text-xs text-luxury-muted mt-1">Made to order</p>
+                      </div>
                     </div>
-                    <span className="text-luxury-text">${basePrice}</span>
+                    <span className="text-luxury-text">₹{basePrice.toLocaleString()}</span>
                   </div>
 
                   {/* Paired items */}
@@ -265,7 +268,7 @@ const PairingPage = () => {
                         <p className="text-luxury-text font-body">{product.name}</p>
                         <p className="text-xs text-luxury-muted capitalize">{product.category}</p>
                       </div>
-                      <span className="text-luxury-text">${product.price}</span>
+                      <span className="text-luxury-text">₹{(product.price * 83).toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
@@ -275,7 +278,7 @@ const PairingPage = () => {
                   <div className="flex justify-between">
                     <span className="text-luxury-text font-body">Total</span>
                     <span className="text-xl text-luxury-accent font-display" data-testid="pairing-total">
-                      ${totalPrice}
+                      ₹{totalPrice.toLocaleString()}
                     </span>
                   </div>
                   <p className="text-xs text-luxury-muted mt-2">
@@ -289,14 +292,28 @@ const PairingPage = () => {
                 {/* Actions */}
                 <div className="space-y-3">
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleAddToCart}
-                    className="w-full flex items-center justify-center gap-3 bg-luxury-accent hover:bg-luxury-accentHover text-luxury-bg py-4 transition-colors duration-300"
+                    whileHover={{ scale: isAdded ? 1 : 1.02 }}
+                    whileTap={{ scale: isAdded ? 1 : 0.98 }}
+                    onClick={handleAddAllToCart}
+                    disabled={isAdded}
+                    className={`w-full flex items-center justify-center gap-3 py-4 transition-colors duration-300 ${
+                      isAdded 
+                        ? 'bg-green-600 text-white' 
+                        : 'bg-luxury-accent hover:bg-luxury-accentHover text-luxury-bg'
+                    }`}
                     data-testid="add-to-cart-btn"
                   >
-                    <ShoppingBag className="w-5 h-5" />
-                    <span className="text-xs tracking-[0.2em] uppercase font-body">Add to Cart</span>
+                    {isAdded ? (
+                      <>
+                        <Check className="w-5 h-5" />
+                        <span className="text-xs tracking-[0.2em] uppercase font-body">Added to Cart!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-5 h-5" />
+                        <span className="text-xs tracking-[0.2em] uppercase font-body">Add All to Cart</span>
+                      </>
+                    )}
                   </motion.button>
                   
                   <button
