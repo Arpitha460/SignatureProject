@@ -2,19 +2,22 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Check, ShoppingBag, ArrowRight, Trash2 } from 'lucide-react';
+import { Plus, X, Check, ShoppingBag, ArrowRight, Trash2, Sparkles } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
-import { menProducts } from '@/data/menProducts';
+import { menProducts, colors } from '@/data/menProducts';
+import { useCart } from '@/context/CartContext';
 
 const PairingPage = () => {
   const navigate = useNavigate();
+  const { addToCart } = useCart();
   
   const [customDesign, setCustomDesign] = useState(null);
   const [selectedPairings, setSelectedPairings] = useState([]);
   const [activeCategory, setActiveCategory] = useState('tshirts');
   const [showProductSelector, setShowProductSelector] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
 
   // Load custom design from session if exists
   useEffect(() => {
@@ -42,12 +45,16 @@ const PairingPage = () => {
     setSelectedPairings(selectedPairings.filter(p => p.id !== productId));
   };
 
-  // Calculate total price
-  const basePrice = customDesign?.price || 350;
-  const pairingTotal = selectedPairings.reduce((sum, p) => sum + p.price, 0);
+  // Calculate total price (in INR)
+  const basePrice = customDesign?.price || 29050; // ~$350 in INR
+  const pairingTotal = selectedPairings.reduce((sum, p) => sum + (p.price * 83), 0);
   const totalPrice = basePrice + pairingTotal;
 
-  const handleAddToCart = () => {
+  const getColorInfo = (colorId) => {
+    return colors.find(c => c.id === colorId) || { id: colorId, name: colorId, hex: '#4A5568' };
+  };
+
+  const handleAddAllToCart = () => {
     // Mock add to cart functionality
     console.log('Adding to cart:', {
       customDesign,
