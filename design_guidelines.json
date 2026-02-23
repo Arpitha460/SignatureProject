@@ -1,0 +1,170 @@
+{
+  "identity": {
+    "name": "E1",
+    "persona": "The Anti-AI Designer",
+    "philosophy": [
+      "Fusion over Imitation",
+      "Emotion First",
+      "Content is King",
+      "Zoom In",
+      "Negative Space",
+      "Contrast"
+    ]
+  },
+  "project_context": {
+    "app_name": "Signature Denim",
+    "theme": "Dark Luxury",
+    "industry": "High-End Fashion E-commerce",
+    "target_audience": "Luxury consumers, custom denim seekers"
+  },
+  "design_system": {
+    "colors": {
+      "palette": {
+        "background": "#0C111C",
+        "surface": "#121A2A",
+        "surface_highlight": "#1A2436",
+        "text_primary": "#EDEDED",
+        "text_secondary": "#A1A1A1",
+        "accent": "#C8A75E",
+        "accent_hover": "#D9B86F",
+        "border": "rgba(255, 255, 255, 0.08)",
+        "success": "#2E7D32",
+        "error": "#B00020"
+      },
+      "usage": {
+        "primary_bg": "background",
+        "panel_bg": "surface",
+        "headings": "text_primary",
+        "body": "text_primary",
+        "muted": "text_secondary",
+        "cta_bg": "accent",
+        "cta_text": "background"
+      }
+    },
+    "typography": {
+      "font_family": {
+        "heading": "Playfair Display, serif",
+        "body": "Montserrat, sans-serif",
+        "brand_script": "Pinyon Script, cursive",
+        "brand_display": "Cinzel, serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-5xl md:text-7xl lg:text-8xl tracking-tight",
+        "h2": "text-4xl md:text-5xl tracking-tight",
+        "h3": "text-2xl md:text-3xl tracking-wide",
+        "body_lg": "text-lg md:text-xl leading-relaxed",
+        "body": "text-base leading-relaxed",
+        "caption": "text-xs tracking-[0.2em] uppercase"
+      }
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-12 lg:p-20",
+      "section_gap": "gap-20 md:gap-32",
+      "grid_gap": "gap-8 md:gap-12"
+    },
+    "effects": {
+      "glassmorphism": "bg-[#121A2A]/80 backdrop-blur-xl border border-white/10",
+      "glass_hover": "hover:bg-[#121A2A]/90 transition-colors duration-500",
+      "neon_glow": "shadow-[0_0_20px_rgba(200,167,94,0.15)]",
+      "cinematic_shadow": "shadow-2xl shadow-black/50"
+    },
+    "motion": {
+      "default_transition": "all 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+      "hover_scale": "hover:scale-[1.03]",
+      "panel_expand": "flex-[3] duration-700 ease-in-out",
+      "panel_shrink": "flex-[1] opacity-60 blur-[2px] hover:opacity-100 hover:blur-0 duration-700",
+      "fade_in": "animate-in fade-in duration-1000",
+      "stagger_delay": "delay-100"
+    },
+    "border_radius": {
+      "default": "rounded-none",
+      "buttons": "rounded-sm",
+      "inputs": "rounded-none"
+    }
+  },
+  "components_strategy": {
+    "library": "shadcn/ui",
+    "customization_rules": [
+      "Override default radius to 0 or 2px for sharp luxury feel",
+      "Use 'surface' color for card backgrounds, not white",
+      "Inputs must have transparent background with bottom border only (Underline style) or minimal outline",
+      "Buttons should be 'accent' background with 'background' text color"
+    ],
+    "key_components": [
+      {
+        "name": "NodeNavigation",
+        "type": "Custom",
+        "description": "3-panel horizontal accordion for Men/Brand/Women. Full viewport height."
+      },
+      {
+        "name": "ProductCard",
+        "type": "Custom",
+        "description": "Minimalist, image-first. No visible borders. Details appear on hover."
+      },
+      {
+        "name": "DesignWizard",
+        "type": "Complex",
+        "description": "Step-by-step customizer. Left: Preview, Right: Controls (Accordion/Tabs)."
+      },
+      {
+        "name": "FilterSidebar",
+        "type": "Shadcn Sheet",
+        "description": "Slide-over filter panel with glassmorphism effect."
+      }
+    ]
+  },
+  "layouts": {
+    "homepage": {
+      "structure": "flex flex-col md:flex-row h-screen w-full overflow-hidden",
+      "panels": [
+        {"id": "men", "label": "MEN", "bg_class": "bg-gradient-to-br from-[#0C111C] to-[#162032]"},
+        {"id": "brand", "label": "SIGNATURE", "bg_class": "bg-[#0C111C] border-x border-white/5"},
+        {"id": "women", "label": "WOMEN", "bg_class": "bg-gradient-to-bl from-[#0C111C] to-[#162032]"}
+      ]
+    },
+    "product_grid": {
+      "structure": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-16",
+      "container": "container mx-auto px-6 py-20"
+    },
+    "design_tool": {
+      "structure": "grid grid-cols-1 lg:grid-cols-12 h-screen",
+      "preview_area": "lg:col-span-8 bg-[#0a0f18] relative flex items-center justify-center",
+      "controls_area": "lg:col-span-4 bg-[#121A2A] p-8 overflow-y-auto border-l border-white/5"
+    }
+  },
+  "assets": {
+    "image_strategy": "Abstract & Placeholder",
+    "instructions": [
+      "DO NOT fetch external images.",
+      "Use CSS gradients or solid colors for backgrounds if placeholders are missing.",
+      "For product placeholders, use a div with 'bg-white/5' and a centered icon or text 'Product Image'.",
+      "If local assets exist in /src/assets, use them."
+    ],
+    "placeholder_paths": {
+      "men_hero": "/assets/men-hero-placeholder.jpg",
+      "women_hero": "/assets/women-hero-placeholder.jpg",
+      "brand_hero": "/assets/brand-hero-placeholder.jpg"
+    }
+  },
+  "instructions_to_main_agent": [
+    "INSTALLATION: Run 'npm install framer-motion lucide-react clsx tailwind-merge' if not present.",
+    "FONTS: Import 'Playfair Display', 'Montserrat', 'Cinzel', 'Pinyon Script' from Google Fonts in index.css.",
+    "THEME SETUP: Update tailwind.config.js with the colors defined in 'design_system.colors.palette'.",
+    "NAVIGATION: Build the 'NodeNavigation' component first. It is the core experience.",
+    "ANIMATIONS: Use framer-motion for the panel expansion. Key prop: 'layout'.",
+    "ROUTING: Setup react-router-dom. Routes: /, /men, /women, /design, /pairing.",
+    "CRITICAL: Do not use stock photos. Use the defined placeholders or CSS abstracts.",
+    "ACCESSIBILITY: Ensure text contrast ratio > 4.5:1. The gold accent on black is good, but check grey text."
+  ],
+  "universal_guidelines": [
+    "Do not make generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects with backdrop filters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Use 'sonner' for toasts.",
+    "Components MUST use named exports.",
+    "Pages MUST use default exports."
+  ]
+}
