@@ -1,0 +1,127 @@
+// Header Component
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, ShoppingBag, Search, User } from 'lucide-react';
+import { Logo } from '../common/Logo';
+
+export const Header = ({ transparent = false }) => {
+  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const navLinks = [
+    { label: 'Men', href: '/men' },
+    { label: 'Women', href: '/women' },
+    { label: 'Design Yours', href: '/design' },
+    { label: 'Collections', href: '/#collections' },
+  ];
+
+  return (
+    <header 
+      className={`
+        fixed top-0 left-0 right-0 z-50 
+        ${transparent ? 'bg-transparent' : 'glass-panel'}
+      `}
+      data-testid="header"
+    >
+      <div className="container mx-auto px-6 py-4">
+        <div className="flex items-center justify-between">
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="lg:hidden text-luxury-text hover:text-luxury-accent transition-colors"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            data-testid="mobile-menu-toggle"
+          >
+            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+
+          {/* Desktop Navigation - Left */}
+          <nav className="hidden lg:flex items-center gap-8">
+            {navLinks.slice(0, 2).map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="text-xs tracking-[0.15em] uppercase text-luxury-muted hover:text-luxury-accent transition-colors duration-300 font-body"
+                data-testid={`nav-link-${link.label.toLowerCase().replace(' ', '-')}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Center Logo */}
+          <Link to="/" className="absolute left-1/2 transform -translate-x-1/2">
+            <Logo size="small" />
+          </Link>
+
+          {/* Desktop Navigation - Right */}
+          <nav className="hidden lg:flex items-center gap-8">
+            {navLinks.slice(2).map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                className="text-xs tracking-[0.15em] uppercase text-luxury-muted hover:text-luxury-accent transition-colors duration-300 font-body"
+                data-testid={`nav-link-${link.label.toLowerCase().replace(' ', '-')}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Right Icons */}
+          <div className="flex items-center gap-4">
+            <button 
+              className="text-luxury-muted hover:text-luxury-accent transition-colors duration-300"
+              data-testid="search-btn"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <button 
+              className="text-luxury-muted hover:text-luxury-accent transition-colors duration-300"
+              data-testid="account-btn"
+            >
+              <User className="w-5 h-5" />
+            </button>
+            <button 
+              className="text-luxury-muted hover:text-luxury-accent transition-colors duration-300 relative"
+              data-testid="cart-btn"
+            >
+              <ShoppingBag className="w-5 h-5" />
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-luxury-accent text-luxury-bg text-[10px] flex items-center justify-center">
+                0
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:hidden glass-panel border-t border-luxury-border"
+          >
+            <nav className="container mx-auto px-6 py-8 space-y-6">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className="block text-sm tracking-[0.15em] uppercase text-luxury-text hover:text-luxury-accent transition-colors duration-300 font-body"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};
+
+export default Header;
