@@ -199,7 +199,7 @@ const PairingPage = () => {
                       <span className="text-xs tracking-[0.2em] uppercase text-luxury-muted font-body">
                         Pairing
                       </span>
-                      <span className="text-sm text-luxury-text">${product.price}</span>
+                      <span className="text-sm text-luxury-text">₹{(product.price * 83).toLocaleString()}</span>
                     </div>
                     
                     <ImagePlaceholder 
