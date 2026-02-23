@@ -83,6 +83,26 @@ const DesignPage = () => {
     navigate('/pairing');
   };
 
+  const handleAddToCart = () => {
+    const cartItem = {
+      id: `custom-${Date.now()}`,
+      name: 'Custom Design Pants',
+      image: uploadedImage,
+      category: productType,
+      size: measurements.waist || 'Custom',
+      color: selectedColor,
+      customMeasurements: measurements,
+      isCustomBuild: true,
+      price: totalPrice,
+      quantity: 1,
+      fabric: selectedFabric,
+    };
+
+    addToCart(cartItem);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 2000);
+  };
+
   const MeasurementInput = ({ label, field, placeholder }) => (
     <div className="space-y-2">
       <Label className="text-xs tracking-[0.15em] uppercase text-luxury-muted">{label}</Label>
