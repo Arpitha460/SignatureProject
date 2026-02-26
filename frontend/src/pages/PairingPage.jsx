@@ -69,6 +69,10 @@ const PairingPage = () => {
         price: basePrice,
         quantity: 1,
         fabric: customDesign.fabric,
+        measurementCharge: customDesign.measurements ? 499 : 0,
+        embroideryCharge: customDesign.embroidery?.enabled ? 299 : 0,
+        embroidery: customDesign.embroidery || null,
+        uploadedImage: customDesign.uploadedImage || customDesign.image || null,
       };
       addToCart(customItem);
     }
@@ -97,6 +101,22 @@ const PairingPage = () => {
       sessionStorage.removeItem('customDesign');
       navigate('/cart');
     }, 1500);
+  };
+
+  // Embroidery handlers (basic drag by click/tap)
+  const saveCustomDesign = (design) => {
+    const next = { ...(customDesign || {}), ...design };
+    setCustomDesign(next);
+    sessionStorage.setItem('customDesign', JSON.stringify(next));
+  };
+
+  const handleUploadImage = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      saveCustomDesign({ image: e.target.result });
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -173,6 +193,78 @@ const PairingPage = () => {
                           <span className="text-xs text-luxury-muted">{customDesign.color.name}</span>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Embroidery Controls */}
+                  {customDesign && (
+                    <div className="mt-6 p-4 border border-luxury-border rounded">
+                      <h3 className="text-sm text-luxury-text mb-2">Embroidery / Personalisation</h3>
+                      <div className="flex flex-col gap-3">
+                        <label className="flex items-center gap-2 text-xs">
+                          <input
+                            type="checkbox"
+                            checked={customDesign?.embroidery?.enabled || false}
+                            onChange={(e) => saveCustomDesign({ embroidery: { ...(customDesign.embroidery || {}), enabled: e.target.checked } })}
+                          />
+                          <span className="text-luxury-muted">Enable Embroidery (+ ₹299)</span>
+                        </label>
+
+                        {customDesign.embroidery?.enabled && (
+                          <>
+                            <input
+                              type="text"
+                              value={customDesign.embroidery?.text || ''}
+                              onChange={(e) => saveCustomDesign({ embroidery: { ...(customDesign.embroidery || {}), text: e.target.value } })}
+                              placeholder="Embroidery text"
+                              className="w-full p-2 bg-transparent border border-luxury-border text-luxury-text"
+                            />
+
+                            <div className="flex items-center gap-2">
+                              <label className="text-xs text-luxury-muted">Thread Color:</label>
+                              <select
+                                value={customDesign.embroidery?.color || '#000000'}
+                                onChange={(e) => saveCustomDesign({ embroidery: { ...(customDesign.embroidery || {}), color: e.target.value } })}
+                                className="bg-transparent border border-luxury-border p-2 text-luxury-text"
+                              >
+                                <option value="#000000">Black</option>
+                                <option value="#ffffff">White</option>
+                                <option value="#C8A75E">Gold</option>
+                                <option value="#1F2937">Navy</option>
+                                <option value="#B91C1C">Maroon</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className="text-xs text-luxury-muted">Upload Image (optional)</label>
+                              <input type="file" accept="image/*" onChange={(e) => handleUploadImage(e.target.files?.[0])} className="w-full mt-2 text-sm" />
+                            </div>
+
+                            <div className="mt-2">
+                              <p className="text-xs text-luxury-muted mb-2">Tap/click on the preview to set placement (mobile fallback)</p>
+                              <div className="relative bg-black/10 border border-luxury-border w-full aspect-[3/4]" onClick={(e) => {
+                                // compute relative position
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                                saveCustomDesign({ embroidery: { ...(customDesign.embroidery || {}), x: Math.round(x), y: Math.round(y) } });
+                              }}>
+                                {customDesign.image ? (
+                                  <img src={customDesign.image} alt="preview" className="w-full h-full object-cover" />
+                                ) : (
+                                  <ImagePlaceholder type="product" label="Preview" aspectRatio="aspect-[3/4]" />
+                                )}
+
+                                {customDesign.embroidery?.enabled && (customDesign.embroidery.x != null) && (
+                                  <div style={{ left: `${customDesign.embroidery.x}%`, top: `${customDesign.embroidery.y}%` }} className="absolute transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                                    <div style={{ color: customDesign.embroidery.color || '#000' }} className="text-sm font-bold">{customDesign.embroidery.text || '✦'}</div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
                   )}
                 </motion.div>
@@ -381,7 +473,7 @@ const PairingPage = () => {
 
               {/* Products Grid */}
               <div className="p-6 max-h-[60vh] overflow-y-auto">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   {pairingCategories
                     .find(c => c.id === activeCategory)
                     ?.products.slice(0, 8)

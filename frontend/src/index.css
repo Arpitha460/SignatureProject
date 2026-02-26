@@ -51,6 +51,45 @@ body {
   overflow-x: hidden;
 }
 
+/* Stabilization: global responsive safeguards */
+img, video, canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Ensure container spacing is consistent and prevents horizontal overflow */
+.container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Form safety: labels stack, inputs won't overflow their containers */
+label {
+  display: block;
+  margin-bottom: 0.375rem; /* 6px */
+}
+
+input, textarea, select, button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* Modal and overlay content should never cause horizontal scroll */
+.modal-content, .glass-panel, .fixed, .absolute {
+  max-width: 100%;
+}
+
+/* Embroidery/preview safety: keep absolute markers within parent bounds */
+.embroidery-marker {
+  max-width: 80%;
+  max-height: 80%;
+  word-break: break-word;
+}
+
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 6px;

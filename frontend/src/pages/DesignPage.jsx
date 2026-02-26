@@ -29,14 +29,18 @@ const DesignPage = () => {
     knee: '',
     ankle: '',
   });
+  const [measurementMode, setMeasurementMode] = useState('standard'); // 'standard' | 'custom'
+  const [selectedSize, setSelectedSize] = useState('M');
+  const [measurementErrors, setMeasurementErrors] = useState({});
   const [productType, setProductType] = useState('pants');
   const [isAdded, setIsAdded] = useState(false);
   
   // Calculate price based on selections (in INR)
   const basePrice = 20750; // ~$250 in INR
   const fabricPrice = (selectedFabric?.price || 0) * 83;
-  const customizationFee = 4150; // ~$50 in INR
-  const totalPrice = basePrice + fabricPrice + customizationFee;
+  const customizationFee = 4150; // existing customization fee
+  const measurementFee = measurementMode === 'custom' ? 499 : 0; // per requirements
+  const totalPrice = basePrice + fabricPrice + customizationFee + measurementFee;
 
   const handleFileUpload = useCallback((event) => {
     const file = event.target.files?.[0];
@@ -84,16 +88,46 @@ const DesignPage = () => {
   };
 
   const handleAddToCart = () => {
+    // If in custom mode, validate required fields
+    if (measurementMode === 'custom') {
+      const requiredFields = [];
+      if (productType === 'tops') requiredFields.push('bust','waist','hip','shoulder','sleeve','length');
+      if (productType === 'pants') requiredFields.push('waist','hip','thigh','inseam','outseam');
+      if (productType === 'dress') requiredFields.push('bust','waist','hip','shoulder','sleeve','length');
+
+      const errors = {};
+      requiredFields.forEach(f => {
+        const v = measurements[f];
+        if (!v || isNaN(Number(v))) {
+          errors[f] = 'Required and must be a number';
+        } else if (Number(v) < 10 || Number(v) > 300) {
+          errors[f] = 'Value out of range';
+        }
+      });
+
+      if (Object.keys(errors).length > 0) {
+        setMeasurementErrors(errors);
+        return;
+      }
+    }
+
+    // Construct cart item with measurement separation
+    const baseItemPrice = basePrice + fabricPrice + customizationFee; // excludes measurement fee
+    const measurementChargeForItem = measurementMode === 'custom' ? 499 : 0;
+    const sizeValue = measurementMode === 'standard' ? (selectedSize || 'M') : (measurements.waist || 'Custom');
+
     const cartItem = {
       id: `custom-${Date.now()}`,
-      name: 'Custom Design Pants',
+      name: 'Custom Design',
       image: uploadedImage,
       category: productType,
-      size: measurements.waist || 'Custom',
+      size: sizeValue,
       color: selectedColor,
-      customMeasurements: measurements,
+      customMeasurements: measurementMode === 'custom' ? Object.fromEntries(Object.entries(measurements).filter(([k,v]) => v != null && v !== '')) : null,
       isCustomBuild: true,
-      price: totalPrice,
+      price: baseItemPrice,
+      measurementCharge: measurementChargeForItem,
+      embroideryCharge: 0,
       quantity: 1,
       fabric: selectedFabric,
     };
@@ -104,16 +138,28 @@ const DesignPage = () => {
   };
 
   const MeasurementInput = ({ label, field, placeholder }) => (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <Label className="text-xs tracking-[0.15em] uppercase text-luxury-muted">{label}</Label>
       <Input
         type="number"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        min="10"
+        max="300"
         placeholder={placeholder}
-        value={measurements[field]}
-        onChange={(e) => handleMeasurementChange(field, e.target.value)}
+        value={measurements[field] || ''}
+        onChange={(e) => {
+          const v = e.target.value.replace(/[^^0-9.]/g, '');
+          handleMeasurementChange(field, v);
+          // clear error for this field as user types
+          setMeasurementErrors(prev => ({ ...prev, [field]: null }));
+        }}
         className="bg-transparent border-luxury-border text-luxury-text placeholder:text-luxury-muted/50 focus:border-luxury-accent"
         data-testid={`measurement-${field}`}
       />
+      {measurementErrors[field] && (
+        <p className="text-xs text-destructive mt-1">{measurementErrors[field]}</p>
+      )}
     </div>
   );
 
@@ -320,14 +366,96 @@ const DesignPage = () => {
 
                 {/* Measurements */}
                 <TabsContent value="measurements" className="mt-6 space-y-4">
-                  <p className="text-sm text-luxury-muted font-body">Enter your measurements (inches)</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <MeasurementInput label="Waist" field="waist" placeholder="32" />
-                    <MeasurementInput label="Hip" field="hip" placeholder="40" />
-                    <MeasurementInput label="Inseam" field="inseam" placeholder="32" />
-                    <MeasurementInput label="Thigh" field="thigh" placeholder="24" />
-                    <MeasurementInput label="Knee" field="knee" placeholder="16" />
-                    <MeasurementInput label="Ankle" field="ankle" placeholder="14" />
+                  <div className="space-y-4">
+                    <p className="text-sm text-luxury-muted font-body">Choose size mode</p>
+
+                    <div className="flex items-center gap-6">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="measurementMode"
+                          value="standard"
+                          checked={measurementMode === 'standard'}
+                          onChange={() => { setMeasurementMode('standard'); setMeasurementErrors({}); }}
+                          className="cursor-pointer"
+                        />
+                        <span className="text-sm text-luxury-text">Standard Size</span>
+                      </label>
+
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="measurementMode"
+                          value="custom"
+                          checked={measurementMode === 'custom'}
+                          onChange={() => { setMeasurementMode('custom'); setSelectedSize(null); }}
+                          className="cursor-pointer"
+                        />
+                        <span className="text-sm text-luxury-text">Custom Measurement <span className="text-xs text-luxury-accent">(+ ₹499)</span></span>
+                      </label>
+                    </div>
+
+                    {/* Standard Size Buttons */}
+                    {measurementMode === 'standard' && (
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                        {['XS','S','M','L','XL','XXL'].map(sz => (
+                          <button
+                            key={sz}
+                            onClick={() => setSelectedSize(sz)}
+                            className={`py-2 text-sm tracking-wide border transition-all duration-200 ${selectedSize === sz ? 'border-luxury-accent bg-luxury-accent/10 text-luxury-accent' : 'border-luxury-border text-luxury-muted hover:border-luxury-accent hover:text-luxury-text'}`}
+                            data-testid={`size-btn-${sz}`}
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Custom Measurement Form */}
+                    {measurementMode === 'custom' && (
+                      <div className="glass-panel p-4 border border-luxury-border">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="text-sm text-luxury-text font-body">Custom Measurements</h4>
+                          <span className="text-xs bg-luxury-accent/10 text-luxury-accent px-2 py-1 rounded">Custom Stitching Charge + ₹499</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Fields depend on productType */}
+                          {productType === 'tops' && (
+                            <>
+                              <MeasurementInput label="Bust" field="bust" placeholder="" />
+                              <MeasurementInput label="Waist" field="waist" placeholder="" />
+                              <MeasurementInput label="Hip" field="hip" placeholder="" />
+                              <MeasurementInput label="Shoulder Width" field="shoulder" placeholder="" />
+                              <MeasurementInput label="Sleeve Length" field="sleeve" placeholder="" />
+                              <MeasurementInput label="Full Length" field="length" placeholder="" />
+                            </>
+                          )}
+
+                          {productType === 'pants' && (
+                            <>
+                              <MeasurementInput label="Waist" field="waist" placeholder="" />
+                              <MeasurementInput label="Hip" field="hip" placeholder="" />
+                              <MeasurementInput label="Thigh" field="thigh" placeholder="" />
+                              <MeasurementInput label="Inseam" field="inseam" placeholder="" />
+                              <MeasurementInput label="Outseam" field="outseam" placeholder="" />
+                            </>
+                          )}
+
+                          {productType === 'dress' && (
+                            <>
+                              <MeasurementInput label="Bust" field="bust" placeholder="" />
+                              <MeasurementInput label="Waist" field="waist" placeholder="" />
+                              <MeasurementInput label="Hip" field="hip" placeholder="" />
+                              <MeasurementInput label="Shoulder" field="shoulder" placeholder="" />
+                              <MeasurementInput label="Sleeve Length" field="sleeve" placeholder="" />
+                              <MeasurementInput label="Dress Length" field="length" placeholder="" />
+                              <MeasurementInput label="Armhole (optional)" field="armhole" placeholder="" />
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
               </Tabs>

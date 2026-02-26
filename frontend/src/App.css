@@ -174,3 +174,28 @@ a,
     color: black;
   }
 }
+
+/* Gold strip animation used in header accent */
+@keyframes goldStrip {
+  0% { transform: translateX(-10%); opacity: 0.3 }
+  50% { transform: translateX(30%); opacity: 1 }
+  100% { transform: translateX(110%); opacity: 0.3 }
+}
+
+.animate-[goldStrip_4s_linear_infinite] {
+  animation: goldStrip 4s linear infinite;
+}
+
+/* Safety: prevent horizontal overscroll caused by transforms */
+html, body {
+  overscroll-behavior-x: none;
+}
+
+/* Ensure containers used by pages align with global container utility */
+.container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}

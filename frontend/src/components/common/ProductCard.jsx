@@ -8,6 +8,24 @@ import { colors as womenColors } from '@/data/womenProducts';
 import { useCart } from '@/context/CartContext';
 
 export const ProductCard = ({ product, onClick, gender = 'men' }) => {
+  // Stability check: Ensure product is always defined
+  if (!product) {
+    console.error('ProductCard: Received undefined product', { product, gender });
+    return null;
+  }
+
+  // Verify product object shape
+  if (process.env.NODE_ENV === 'development') {
+    console.log('ProductCard: Rendering product', {
+      id: product.id,
+      name: product.name,
+      hasColors: Array.isArray(product.colors),
+      colorCount: product.colors?.length || 0,
+      hasSizes: Array.isArray(product.sizes),
+      sizeCount: product.sizes?.length || 0,
+    });
+  }
+
   const [isHovered, setIsHovered] = useState(false);
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[2] || '32');
   const [showSizeSelector, setShowSizeSelector] = useState(false);
@@ -153,24 +171,26 @@ export const ProductCard = ({ product, onClick, gender = 'men' }) => {
         </p>
 
         {/* Color Options */}
-        <motion.div 
-          className="flex gap-2 pt-1"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isHovered ? 1 : 0.6 }}
-          transition={{ duration: 0.3 }}
-        >
-          {product.colors.slice(0, 4).map((colorId) => (
-            <div
-              key={colorId}
-              className="w-4 h-4 rounded-full border border-luxury-border"
-              style={{ backgroundColor: getColorHex(colorId) }}
-              title={colorId}
-            />
-          ))}
-          {product.colors.length > 4 && (
-            <span className="text-xs text-luxury-muted">+{product.colors.length - 4}</span>
-          )}
-        </motion.div>
+        {product.colors && Array.isArray(product.colors) && (
+          <motion.div 
+            className="flex gap-2 pt-1"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isHovered ? 1 : 0.6 }}
+            transition={{ duration: 0.3 }}
+          >
+            {product.colors.slice(0, 4).map((colorId) => (
+              <div
+                key={colorId}
+                className="w-4 h-4 rounded-full border border-luxury-border"
+                style={{ backgroundColor: getColorHex(colorId) }}
+                title={colorId}
+              />
+            ))}
+            {product.colors.length > 4 && (
+              <span className="text-xs text-luxury-muted">+{product.colors.length - 4}</span>
+            )}
+          </motion.div>
+        )}
       </div>
     </motion.div>
   );

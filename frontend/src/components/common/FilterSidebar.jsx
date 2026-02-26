@@ -80,13 +80,13 @@ export const FilterSidebar = ({
       {/* Sidebar */}
       <motion.aside
         className={`
-          fixed lg:relative top-0 left-0 h-full w-80 
-          glass-panel z-50 lg:z-auto
+          fixed lg:relative top-0 left-0 h-screen lg:h-auto w-full max-w-xs 
+          glass-panel z-50 lg:z-auto lg:max-w-sm
           lg:block
           ${isOpen ? 'block' : 'hidden lg:block'}
         `}
-        initial={{ x: -320 }}
-        animate={{ x: isOpen || window.innerWidth >= 1024 ? 0 : -320 }}
+        initial={{ x: '-100%' }}
+        animate={{ x: isOpen || window.innerWidth >= 1024 ? 0 : '-100%' }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         data-testid="filter-sidebar"
       >

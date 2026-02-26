@@ -11,10 +11,10 @@ const OrderSuccessPage = () => {
   const [orderData, setOrderData] = useState(null);
 
   useEffect(() => {
-    // Load order data from sessionStorage
-    const storedOrder = sessionStorage.getItem('lastOrder');
-    if (storedOrder) {
-      setOrderData(JSON.parse(storedOrder));
+    // Load order data from localStorage (persisted orders)
+    const raw = localStorage.getItem('signature_denim_lastOrder') || localStorage.getItem('lastOrder');
+    if (raw) {
+      setOrderData(JSON.parse(raw));
     } else {
       // No order data, redirect to home
       navigate('/');

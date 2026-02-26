@@ -9,10 +9,12 @@ import { ProductCard } from '@/components/common/ProductCard';
 import { FilterSidebar } from '@/components/common/FilterSidebar';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { womenProducts, womenCategories, sizes, fits, colors } from '@/data/womenProducts';
+import { useProducts } from '@/hooks/useProducts';
 
 const WomenPage = () => {
   const { category } = useParams();
   const navigate = useNavigate();
+  const { products: dynamicProducts, offers, getProductPrice, getApplicableOffers } = useProducts();
   
   const [products, setProducts] = useState([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -34,23 +36,27 @@ const WomenPage = () => {
     
     let productList = womenProducts[category] || [];
     
+    // Merge with dynamic products from localStorage
+    const dynamicInCategory = dynamicProducts.filter(p => p.category === category && p.isActive !== false);
+    productList = [...productList, ...dynamicInCategory];
+    
     // Apply filters
     let filtered = [...productList];
     
     if (selectedFilters.sizes.length > 0) {
       filtered = filtered.filter(p => 
-        p.sizes.some(s => selectedFilters.sizes.includes(s))
+        p.sizes ? p.sizes.some(s => selectedFilters.sizes.includes(s)) : true
       );
     }
     
     if (selectedFilters.colors.length > 0) {
       filtered = filtered.filter(p => 
-        p.colors.some(c => selectedFilters.colors.includes(c))
+        p.colors ? p.colors.some(c => selectedFilters.colors.includes(c)) : true
       );
     }
     
     setProducts(filtered);
-  }, [category, selectedFilters]);
+  }, [category, selectedFilters, dynamicProducts]);
 
   const handleFilterChange = (filterType, value) => {
     if (filterType === 'clear') {
@@ -182,36 +188,45 @@ const WomenPage = () => {
 
         {/* Main Content */}
         <section className="container mx-auto px-6">
-          <div className="flex gap-8">
-            {/* Filter Sidebar */}
-            <FilterSidebar
-              isOpen={isFilterOpen}
-              onClose={() => setIsFilterOpen(false)}
-              filters={{ sizes, fits, colors }}
-              selectedFilters={selectedFilters}
-              onFilterChange={handleFilterChange}
-              customMeasurement={customMeasurement}
-              onCustomMeasurementToggle={setCustomMeasurement}
-            />
+          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+            {/* Filter Sidebar - Hidden on mobile unless opened */}
+            <div className="lg:w-72 lg:flex-shrink-0">
+              <FilterSidebar
+                isOpen={isFilterOpen}
+                onClose={() => setIsFilterOpen(false)}
+                filters={{ sizes, fits, colors }}
+                selectedFilters={selectedFilters}
+                onFilterChange={handleFilterChange}
+                customMeasurement={customMeasurement}
+                onCustomMeasurementToggle={setCustomMeasurement}
+              />
+            </div>
 
             {/* Product Grid */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={category}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12"
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12"
                 >
-                  {products.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      onClick={handleProductClick}
-                      gender="women"
-                    />
-                  ))}
+                  {products.map((product) => {
+                    // Ensure product is valid before rendering
+                    if (!product || !product.id) {
+                      console.warn('WomenPage: Skipping invalid product', product);
+                      return null;
+                    }
+                    return (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        onClick={handleProductClick}
+                        gender="women"
+                      />
+                    );
+                  })}
                 </motion.div>
               </AnimatePresence>
               

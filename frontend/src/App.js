@@ -1,8 +1,13 @@
 import "@/App.css";
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from '@/context/AuthContext';
+import ProtectedRoute from '@/components/common/ProtectedRoute';
+import AdminRoute from '@/components/common/AdminRoute';
 import { CartDrawer } from "@/components/common/CartDrawer";
+import { initializeConfig } from '@/config/siteConfig';
 
 // Pages
 import HomePage from "@/pages/HomePage";
@@ -13,16 +18,32 @@ import PairingPage from "@/pages/PairingPage";
 import CartPage from "@/pages/CartPage";
 import CheckoutPage from "@/pages/CheckoutPage";
 import OrderSuccessPage from "@/pages/OrderSuccessPage";
+import LoginPage from '@/pages/LoginPage';
+import AdminDashboard from '@/pages/AdminDashboard';
+import ProfilePage from '@/pages/ProfilePage';
+import MyOrdersPage from '@/pages/MyOrdersPage';
 
 function App() {
+  useEffect(() => {
+    // Initialize site configuration on app load
+    initializeConfig();
+  }, []);
+
   return (
-    <CartProvider>
+    <AuthProvider>
+      <CartProvider>
       <div className="App">
         <BrowserRouter>
           {/* Global Cart Drawer */}
           <CartDrawer />
           
           <Routes>
+            {/* Auth */}
+            <Route path="/login" element={<LoginPage />} />
+
+            {/* Admin */}
+            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+
             {/* Homepage */}
             <Route path="/" element={<HomePage />} />
             
@@ -44,6 +65,8 @@ function App() {
             {/* Cart & Checkout */}
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/my-orders" element={<ProtectedRoute><MyOrdersPage /></ProtectedRoute>} />
             <Route path="/order-success" element={<OrderSuccessPage />} />
           </Routes>
         </BrowserRouter>
@@ -60,7 +83,8 @@ function App() {
           }}
         />
       </div>
-    </CartProvider>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

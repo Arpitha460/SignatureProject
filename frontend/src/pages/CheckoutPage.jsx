@@ -8,10 +8,13 @@ import { Footer } from '@/components/layout/Footer';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCart } from '@/context/CartContext';
+import { useSiteConfig } from '@/hooks/useSiteConfig';
+import { addOrder } from '@/lib/storage';
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
   const { cartItems, calculateSubtotal, calculateGST, calculateShipping, calculateTotal, clearCart } = useCart();
+  const { brand } = useSiteConfig();
 
   const [shippingInfo, setShippingInfo] = useState({
     fullName: '',
@@ -23,6 +26,7 @@ const CheckoutPage = () => {
     pincode: '',
   });
   const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [transactionId, setTransactionId] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -78,20 +82,26 @@ const CheckoutPage = () => {
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     const orderId = generateOrderId();
+    const timestamp = new Date().toISOString();
     const orderData = {
       orderId,
       items: cartItems,
       shippingInfo,
       paymentMethod,
+      transactionId: paymentMethod === 'cod' ? null : (transactionId || null),
       subtotal,
       gst,
       shipping,
       total,
-      orderDate: new Date().toISOString(),
+      status: 'Processing',
+      timestamp,
     };
 
-    // Store order in sessionStorage for confirmation page
-    sessionStorage.setItem('lastOrder', JSON.stringify(orderData));
+    // Persist order in localStorage (orders[])
+    addOrder(orderData);
+
+    // Store lastOrder for success page convenience
+    localStorage.setItem('signature_denim_lastOrder', JSON.stringify(orderData));
 
     // Clear cart
     clearCart();
@@ -221,6 +231,18 @@ const CheckoutPage = () => {
                   })}
                 </div>
 
+                {paymentMethod !== 'cod' && (
+                  <div className="mt-4">
+                    <Label className="text-xs tracking-[0.1em] uppercase text-luxury-muted">Transaction ID</Label>
+                    <Input
+                      value={transactionId}
+                      onChange={(e) => setTransactionId(e.target.value)}
+                      placeholder="Enter transaction ID"
+                      className="bg-transparent border-luxury-border text-luxury-text"
+                    />
+                  </div>
+                )}
+
                 <p className="text-xs text-luxury-muted mt-4 flex items-center gap-2">
                   <Shield className="w-4 h-4" />
                   Your payment information is secure and encrypted
@@ -276,6 +298,33 @@ const CheckoutPage = () => {
                     <span className="text-2xl text-luxury-accent font-display">
                       ₹{total.toLocaleString()}
                     </span>
+                  </div>
+                </div>
+
+                {/* Seller Information */}
+                <div className="mt-8 pt-6 border-t border-luxury-border space-y-3">
+                  <h3 className="text-xs tracking-[0.15em] uppercase text-luxury-muted font-body">Seller Information</h3>
+                  <div className="text-xs space-y-2">
+                    <p className="text-luxury-text">
+                      <span className="text-luxury-muted">Seller: </span>{brand?.name}
+                    </p>
+                    {brand?.gst && (
+                      <p className="text-luxury-text">
+                        <span className="text-luxury-muted">GST No: </span>{brand.gst}
+                      </p>
+                    )}
+                    <p className="text-luxury-text">
+                      <span className="text-luxury-muted">Email: </span>
+                      <a href={`mailto:${brand?.email}`} className="text-luxury-accent hover:underline">
+                        {brand?.email}
+                      </a>
+                    </p>
+                    <p className="text-luxury-text">
+                      <span className="text-luxury-muted">Phone: </span>
+                      <a href={`tel:${brand?.phone}`} className="text-luxury-accent hover:underline">
+                        {brand?.phone}
+                      </a>
+                    </p>
                   </div>
                 </div>
 
